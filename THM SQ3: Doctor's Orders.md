@@ -4,12 +4,12 @@
 
 ## 🎯Objectives 
 ```
-□Somebody is targeting the **clinic**. Use OSINT to figure out who.
-□Dig up more information on this user across Cypher Creek cyberspace.
-□Trace the attacker's footprints.
-□Retrace how he got into the clinic's system.
-□Repeat the break-in and capture the user flag.
-□Take full control of the machine and capture the root flag.
+□ Somebody is targeting the **clinic**. Use OSINT to figure out who.
+□ Dig up more information on this user across Cypher Creek cyberspace.
+□ Trace the attacker's footprints.
+□ Retrace how he got into the clinic's system.
+□ Repeat the break-in and capture the user flag.
+□ Take full control of the machine and capture the root flag.
 ```
 So the objectives give us a good path to work through to capture the flags.
 
@@ -73,7 +73,6 @@ Somewhat unsurprisingly Ben has a friend connection with our good friend the Dr.
 <img src="./THM_SQ3_AE_Calling.png" alt=""/>
 
 That photo gave me the room’s first answer. The **Called AE Title** was the archive’s name, and the **Calling AE Title** belonged to the scanner. I’d been looking at the web app up to that point, so this brought me back to the DICOM service I’d spotted on port 11112. A DICOM echo checks whether the two ends can talk. It doesn’t prove that the archive handles uploaded files safely.
-
 
 ## What happens to the metadata?
 
