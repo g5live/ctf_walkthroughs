@@ -1,0 +1,54 @@
+Help Sheriff Hashley find out what's wrong with Dr. Will.
+OSINT + Priv Esc medium difficulty.
+
+🎯Objectives
+□Somebody is targeting the **clinic**. Use OSINT to figure out who.
+□Dig up more information on this user across Cypher Creek cyberspace.
+□Trace the attacker's footprints.
+□Retrace how he got into the clinic's system.
+□Repeat the break-in and capture the user flag.
+□Take full control of the machine and capture the root flag.
+
+So the objectives give us a good path to work through to capture the flags.
+
+nmap gives 3 ports
+22/tcp    open  ssh
+8080/tcp  open  http-proxy
+11112/tcp open  dicom
+WIth only public keys for SSH, 8080 is the obvious start point, but 11112 DICOM was definitely someting to check on later
+```
+11112/tcp open  dicom
+| dicom-ping: 
+|   dicom: DICOM Service Provider discovered!
+|_  config: Called AET check enabled
+```
+
+A search of the IP using :8080, brought up the local town website named The CypherCreek Cyberspace whic hincluded a fun little downhill ski arcade game called Ransommit Run which added a slight distraction to the real work I was suposed to be doing.
+Back on track links to PeakBook social platform, Trekkie fitness track app, Handle Hunter user search and The Town Cryer message board presented lots of OSINT material to play with.
+One person / user that stood out was RidgeRunner_84 ..self proclaimed he has used his own password since day dot and has a strange interest in late night running around the medical practice. Nothing suspicious here then!
+One chat under Tech Corner discusses password managers whic his where our friend RidgeRunner_84 confesses his loave of sensible security meassures "Managers? No thanks. I've used the same login for years and it's served me fine everywhere I go. If you can't remember your own password that's your problem, not mine. Never written down, never forgotten."
+User F1r3wall_Phil replies with a very handy way to put together a password list for this very scenario - too kind Phil, what would your mother say.
+RidgeRunner_84 uses the same user across multiple platforms so he's now prime candidate for harvesting 
+I looked at DevTools and tried just a and a as user and password for various login's, but no objious injection points, moving onto CeWL, I thought I'd put Phils instructions to the test:
+```
+sudo cewl -d 2 -m 3 -o --lowercase http://target_IP/&/Path/RidgeRunner_84 -w base_words.txt
+```
+followed by a quick python script to Caps & append using the clues given such as ! and two to four digits for a year, to the list of words at base_words.txt
+
+That then allows us to give Hydra a go
+```
+hydra -l base_users.txt -P passwords.txt 10.128.176.2 -s 8080 http-post-form "/peakbook/:login=^USER^&password=^PASS^:Incorrect email/username or password."
+```
+
+It took a little while, but I probably got a little too excited with years for a CTF room.. anyways
+we got access to PeakBook which revealed RidgeRunner_84's real name was based on a film about a footballer Ben Dit, yes becks!
+Somewhat unsurprisingly Ben has a friend connection with our good friend the Dr... sadly it was to extort him, and Doc Will provides a photograph of an image scanner screen.
+That image provides the first answer for the room What is the AE title ? _______
+Looking up Called AE title, brings in the other port from the earlier scan no.11112
+So the call and calling titles are used for the medical device to communicate with the DICOM server, narrowing it down there is a known explolit with the Remote Code Execution (RCE) via command injection as shown here https://github.com/trickest/cve/blob/main/2026/CVE-2026-5663.md
+
+I looked at how I could take advantage of the Calling / Called titles from the image and found an DICOM uses `echoscu` for verification with a fairly smple command
+echoscu <ip> 11112 -aet <calling title> -aec <called title>
+
+As we've now accessed the server, the aim for me here is to see what commands we can use as inputs to reveal the structure of the database.
+Some payloads are required before finding that the InstitutionName field uses an unquoted shell command.
