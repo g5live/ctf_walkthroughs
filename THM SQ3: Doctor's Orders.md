@@ -50,7 +50,7 @@ We got access to PeakBook which revealed the runner’s real name was based on a
 
 Somewhat unsurprisingly Ben has a friend connection with our good friend the Dr... sadly it was to extort him, and Doc Will provides a photograph of an image scanner screen.
 
-The image showed the scanner’s Calling AE Title and the archive’s Called AE Title. I’ve redacted both values and the network details.
+![Scanner console showing the DICOM Calling and Called AE fields](./THM_SQ3_AE_Calling.png)
 
 That photo gave me the room’s first answer. The **Called AE Title** was the archive’s name, and the **Calling AE Title** belonged to the scanner. I’d been looking at the web app up to that point, so this brought me back to the DICOM service I’d spotted on port 11112. A DICOM echo checks whether the two ends can talk. It doesn’t prove that the archive handles uploaded files safely.
 
